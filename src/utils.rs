@@ -129,3 +129,57 @@ pub fn uri_to_filename(uri: &str) -> String {
         .replace("://", "_")
         .replace(['.', '/', ':'], "_")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{clean_uri, uri_to_filename};
+
+    #[test]
+    fn normalizes_http_and_https_uris_with_slashes_case_and_port() {
+        assert_eq!(clean_uri("https://example.com/a/"), "example.com/a");
+        assert_eq!(clean_uri("http://example.com/a"), "example.com/a");
+        assert_eq!(uri_to_filename("https://example.com/a/"), "example_com_a");
+        assert_eq!(uri_to_filename("http://example.com/a"), "example_com_a");
+        assert_eq!(
+            clean_uri("https://example.com/Case/Path/"),
+            "example.com/Case/Path"
+        );
+        assert_eq!(
+            clean_uri("http://example.com/Case/Path"),
+            "example.com/Case/Path"
+        );
+        assert_eq!(
+            uri_to_filename("https://example.com/Case/Path/"),
+            "example_com_Case_Path"
+        );
+        assert_eq!(
+            clean_uri("https://example.com:8080/a/"),
+            "example.com:8080/a"
+        );
+        assert_eq!(clean_uri("http://example.com:8080/a"), "example.com:8080/a");
+        assert_eq!(
+            uri_to_filename("https://example.com:8080/a/"),
+            "example_com_8080_a"
+        );
+    }
+
+    #[test]
+    fn preserves_urns_and_distinct_pdf_filenames() {
+        assert_eq!(clean_uri("urn:x-pdf:abc"), "urn:x-pdf:abc");
+        assert_eq!(clean_uri("urn:x-pdf:def"), "urn:x-pdf:def");
+        assert_eq!(uri_to_filename("urn:x-pdf:abc"), "urn_x-pdf_abc");
+        assert_eq!(uri_to_filename("urn:x-pdf:def"), "urn_x-pdf_def");
+        assert_ne!(
+            uri_to_filename("urn:x-pdf:abc"),
+            uri_to_filename("urn:x-pdf:def")
+        );
+    }
+
+    #[test]
+    fn keeps_non_url_text_and_sanitizes_filename() {
+        assert_eq!(clean_uri("not valid://a:b"), "not valid://a:b");
+        assert_eq!(uri_to_filename("not valid://a:b"), "not valid_a_b");
+        assert_eq!(clean_uri("plain text.v1/a:b"), "plain text.v1/a:b");
+        assert_eq!(uri_to_filename("plain text.v1/a:b"), "plain text_v1_a_b");
+    }
+}
