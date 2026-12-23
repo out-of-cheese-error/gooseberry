@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [Unreleased]
+### Added
+- Offline unit tests for `clean_uri` and `uri_to_filename` in `src/utils.rs` (Issue [#105](https://github.com/out-of-cheese-error/gooseberry/issues/105))
+
 ## [0.10.1] - 2024-10-26
 ### Changed
 - Updated hypothesis crate to 0.12.0 to support all Hypothesis selectors (Issue [#66](https://github.com/out-of-cheese-error/gooseberry/issues/66))
